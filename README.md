@@ -1,54 +1,34 @@
-# BIRGE iOS
+# BIRGE · Shared commute planning in Almaty
 
-Native iOS application for BIRGE — a ride-hailing platform for Almaty, Kazakhstan.
+BIRGE is a native iOS project and a bachelor's thesis in progress at Kazakh-British Technical University. The project explores how passengers and drivers can coordinate recurring trips and how a planner can assign requests within time and capacity limits.
 
-## Tech Stack
+## Start here
 
-| Component | Technology |
+| Interest | Read the implementation | Check the evidence |
+|---|---|---|
+| Ride state in SwiftUI and TCA | [RideFeature](BIRGEPassenger/BIRGEPassenger/Features/Ride/RideFeature.swift) | [RideFeatureTests](BIRGEPassenger/BIRGEPassengerTests/RideFeatureTests.swift) |
+| Real-time events | [WebSocketClient](BIRGEPassenger/BIRGECore/Sources/BIRGECore/WebSocket/WebSocketClient.swift) | [WebSocketClientTests](BIRGEPassenger/BIRGEPassengerTests/WebSocketClientTests.swift) |
+| Demo behavior | [ProjectDemoFeature](BIRGEPassenger/BIRGEPassenger/Features/ProjectDemo/ProjectDemoFeature.swift) | [ProjectDemoFeatureTests](BIRGEPassenger/BIRGEPassengerTests/ProjectDemoFeatureTests.swift) |
+| Scheduling | [Python solvers](https://github.com/Arsench1kk/birge-ios/tree/267af69cc6bbb712915353603bd2c564e75a58d9/matching-lab/src/matching_lab/solvers) | [Stage 5 report](https://github.com/Arsench1kk/birge-ios/blob/267af69cc6bbb712915353603bd2c564e75a58d9/matching-lab/docs/experiments/stage5/report.md) |
+
+## Native workspace
+
+The [Xcode project](BIRGEPassenger/BIRGEPassenger.xcodeproj) contains the [passenger app](BIRGEPassenger/BIRGEPassenger) and [BIRGEDrive](BIRGEPassenger/BIRGEDrive). The repository also includes [BIRGECore](BIRGEPassenger/BIRGECore) and a [Vapor backend](BIRGEPassenger/birge-vapor).
+
+### Build configuration
+
+| Component | What the checked-in files specify |
 |---|---|
-| UI Framework | SwiftUI |
-| State Management | [The Composable Architecture (TCA)](https://github.com/pointfreeco/swift-composable-architecture) |
-| Local Database | [GRDB](https://github.com/groue/GRDB.swift) with WAL mode |
-| Real-time | WebSocket (`URLSessionWebSocketTask`) |
-| Authentication | OTP + JWT (Keychain storage) |
-| Location | `CLLocationManager` + `BGProcessingTask` |
+| [Xcode project](BIRGEPassenger/BIRGEPassenger.xcodeproj/project.pbxproj) | iOS deployment target 26.4 and Swift language mode 5.0 |
+| [BIRGECore package](BIRGEPassenger/BIRGECore/Package.swift) | Swift tools 6.0 and iOS 17 as the package minimum |
+| [iOS workflow](.github/workflows/ios.yml) | SwiftLint and a generic unsigned build of the BIRGEPassenger scheme on macOS 26 |
 
-## Architecture
+The package minimum applies to BIRGECore alone. Full app compatibility with iOS 17 and the minimum Xcode version have yet to be verified. The iOS workflow is configured to build the passenger app without running XCTest. See [Actions](https://github.com/Arsench1kk/birge-ios/actions) for individual check results.
 
-The app uses TCA for all state management. Every feature is a `Reducer` with predictable
-`State → Action → Effect` flow. Dependencies (network, database, location) are injected
-via `DependencyValues` — fully mockable for unit tests and SwiftUI Previews.
+## Research scope
 
+The [matching lab](https://github.com/Arsench1kk/birge-ios/tree/267af69cc6bbb712915353603bd2c564e75a58d9/matching-lab) is on a separate research branch. Its experiments use synthetic requests. The linked Stage 5 report compares configurations with different solver versions, so it cannot isolate the contribution of a warm start. The mobile code on this branch and the research experiment have separate validation paths.
 
-BIRGEApp/ 
-├── BIRGEPassenger/     # Passenger app target 
-│   └── Features/ 
-│       ├── Auth/       # OTP authentication 
-│       ├── Home/       # Main screen 
-│       └── Ride/       # Active ride with real-time tracking 
-├── BIRGEDriver/        # Driver app target 
-└── BIRGECore/          # Shared Swift Package 
-    └── Sources/ 
-        ├── Clients/    # TCA Dependencies (WebSocket, Location, Auth) 
-        └── Database/   # GRDB models and repositories
+## Related work
 
-## Architecture Documentation
-
-Full system design, ADRs, and development decisions:
-[birge-architecture](https://github.com/Arsench1kk/birge-architecture)
-
-## Status
-
-🏗️ Phase 1 — Active development
-
-- [x] GRDB setup with WAL mode + GPS cache
-- [x] OTP Authentication (TCA Reducer + Keychain)
-- [ ] WebSocketClient TCA Dependency
-- [ ] RideFeature state machine (7 states)
-- [ ] Real-time driver location on MapKit
-
-## Requirements
-
-- iOS 17.0+
-- Xcode 16+
-- Swift 6
+[Architecture decisions](https://github.com/Arsench1kk/birge-architecture) · [Earlier UIKit prototype](https://github.com/Arsench1kk/BIRGE) · [Flutter course project](https://github.com/Arsench1kk/birge-commute-planner)
