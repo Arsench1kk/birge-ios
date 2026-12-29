@@ -1,6 +1,16 @@
-# BIRGE · Shared commute planning in Almaty
+![BIRGE passenger and driver apps in Almaty](docs/portfolio/BIRGE.webp)
 
-BIRGE is a native iOS project and a bachelor's thesis in progress at Kazakh-British Technical University. The project explores how passengers and drivers can coordinate recurring trips and how a planner can assign requests within time and capacity limits.
+# BIRGE · Shared commutes in Almaty
+
+How can passengers and drivers plan the same trip several days a week? BIRGE explores this question through two native iOS apps and a scheduling study for a bachelor's thesis at Kazakh-British Technical University.
+
+[Code and tests](#start-here) · [Build configuration](#build-configuration) · [Scheduling research](#research-scope)
+
+## What happens when a ride changes while the passenger is offline?
+
+The passenger app may miss an update while the phone has no signal. When the WebSocket reconnects, the [TCA reducer](BIRGEPassenger/BIRGEPassenger/Features/Ride/RideFeature.swift#L235-L248) requests the latest ride from the server.
+
+The [reconnection test](BIRGEPassenger/BIRGEPassengerTests/RideFeatureTests.swift#L183-L221) simulates that event and checks both ends of the request. The app calls `fetchRide`, then sets the ETA to **120 seconds**, the value supplied by the test.
 
 ## Start here
 
